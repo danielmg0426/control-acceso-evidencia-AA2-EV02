@@ -1,0 +1,227 @@
+body {
+  font-family: 'Roboto', sans-serif;
+  background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+  color: #e0e0e0;
+  margin: 0;
+  padding: 20px;
+}
+
+header {
+  background: linear-gradient(90deg, #00c6ff, #0072ff);
+  color: white;
+  padding: 20px;
+  text-align: center;
+  font-size: 1.5em;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.logo {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  width: 180px; /* logo grande */
+  height: auto;
+  filter: drop-shadow(0 0 15px #00c6ff);
+}
+
+.login-panel {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 30px;
+  margin: 40px auto;
+  max-width: 400px;
+  border-radius: 12px;
+  box-shadow: 0 0 25px rgba(0, 198, 255, 0.5);
+  backdrop-filter: blur(10px);
+}
+
+h2 {
+  text-align: center;
+  color: #00c6ff;
+}
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+button {
+  margin-top: 20px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #00c6ff, #0072ff);
+  color: white;
+  font-size: 1em;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px #00c6ff;
+}
+
+.biometrico {
+  margin-top: 20px;
+  text-align: center;
+  padding: 20px;
+  border: 2px dashed #00c6ff;
+  border-radius: 10px;
+}
+
+.huella {
+  width: 100px;
+  height: 140px;
+  margin: 15px auto;
+  background: url('img/huella.png') no-repeat center;
+  background-size: contain;
+  filter: drop-shadow(0 0 10px #00c6ff);
+  animation: parpadeo 2s infinite;
+}
+
+@keyframes parpadeo {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+#resultadoAdmin, #resultadoUsuario {
+  margin-top: 15px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* Estilos del modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.7);
+}
+
+.modal-content {
+  background: #1c1c1c;
+  margin: 15% auto;
+  padding: 20px;
+  border-radius: 10px;
+  width: 80%;
+  max-width: 400px;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 0 20px #00c6ff;
+}
+
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: #fff;
+}
+
+.admin-panel {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 30px;
+  margin: 40px auto;
+  max-width: 600px;
+  border-radius: 12px;
+  box-shadow: 0 0 25px rgba(0, 198, 255, 0.5);
+  backdrop-filter: blur(10px);
+}
+
+.admin-panel ul {
+  list-style: none;
+  padding: 0;
+}
+
+.admin-panel li {
+  margin: 15px 0;
+  font-size: 1.2em;
+  color: #00c6ff;
+}
+
+.admin-panel li {
+  margin: 15px 0;
+  font-size: 1.2em;
+  color: #00c6ff;
+  list-style: none;
+  transition: color 0.3s, text-shadow 0.3s;
+  
+}
+.link-funcionalidad {
+  color: #00c6ff;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+.link-funcionalidad:hover {
+  color: #ffffff;
+  text-shadow: 0 0 10px #00c6ff;
+}
+
+.admin-panel li:hover {
+  color: #ffffff;
+  text-shadow: 0 0 10px #00c6ff;
+}
+
+/* =====================================
+   TABLA DE COLABORADORES
+===================================== */
+
+.tabla-colaboradores {
+    width: 100%;
+    margin-top: 25px;
+    border-collapse: collapse;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 198, 255, 0.4);
+}
+
+.tabla-colaboradores th {
+    background: linear-gradient(90deg, #00c6ff, #0072ff);
+    color: white;
+    padding: 15px;
+    font-size: 1em;
+    text-transform: uppercase;
+}
+
+.tabla-colaboradores td {
+    padding: 14px;
+    text-align: center;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.tabla-colaboradores tbody tr {
+    background: rgba(255,255,255,0.05);
+    transition: 0.3s;
+}
+
+.tabla-colaboradores tbody tr:hover {
+    background: rgba(0,198,255,0.15);
+    transform: scale(1.01);
+}
+
+.tabla-colaboradores tbody tr:last-child td {
+    border-bottom: none;
+}
