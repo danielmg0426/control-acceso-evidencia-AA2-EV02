@@ -1,0 +1,16 @@
+$kind: http-request
+name: http://localhost:8080/ProyectoControlAcceso/RegistrarColaboradorServlet
+description: ""
+url: http://localhost:8080/ProyectoControlAcceso/RegistrarColaboradorServlet
+method: POST
+body:
+  type: urlencoded
+  content:
+    nombre: carlos
+    apellido: prueba
+    telefono: "3004106261"
+    correo_electronico: prueba@example.com
+    cargo: operario
+    horario_inicio: 08:00
+    horario_fin: 17:00
+order: 1000

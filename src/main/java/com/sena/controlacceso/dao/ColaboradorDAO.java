@@ -1,3 +1,4 @@
+
 package com.sena.controlacceso.dao;
 
 import com.sena.controlacceso.modelo.Colaborador;
@@ -11,41 +12,38 @@ public class ColaboradorDAO {
     private Connection conexion;
 
     public ColaboradorDAO() {
-
         try {
-
             Class.forName("com.mysql.cj.jdbc.Driver");
 
-            conexion = DriverManager.getConnection(
-                    "jdbc:mysql://localhost:3306/control_de_acceso_biometrico",
-                    "root",
-                    "S@lo26044"
-            );
+            String url = System.getenv("DB_URL");
+            String usuario = System.getenv("DB_USER");
+            String clave = System.getenv("DB_PASSWORD");
 
-            System.out.println("✅ Conexión establecida con MySQL");
+            if (url == null || usuario == null || clave == null) {
+                throw new SQLException(
+                    "Faltan las variables de conexión a MySQL"
+                );
+            }
+
+            conexion = DriverManager.getConnection(url, usuario, clave);
+
+            System.out.println("Conexión establecida con MySQL");
 
         } catch (Exception e) {
-
-            System.out.println("❌ Error de conexión");
-
-            e.printStackTrace();
+            System.out.println("Error de conexión: " + e.getMessage());
         }
     }
 
-    // =============================
     // GUARDAR COLABORADOR
-    // =============================
-
     public boolean guardarColaborador(Colaborador c) {
 
-        try {
+        if (conexion == null) return false;
 
-            String sql =
-                    "INSERT INTO colaboradores " +
-                    "(nombre, apellido, telefono, correo_electronico, estado, rol, horario) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO colaboradores "
+                + "(nombre, apellido, telefono, correo_electronico, estado, rol, horario) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-            PreparedStatement ps = conexion.prepareStatement(sql);
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setString(1, c.getNombre());
             ps.setString(2, c.getApellido());
@@ -55,35 +53,27 @@ public class ColaboradorDAO {
             ps.setString(6, c.getRol());
             ps.setString(7, c.getHorario());
 
-            ps.executeUpdate();
-
-            ps.close();
-
-            return true;
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
-
+            System.out.println("Error al guardar: " + e.getMessage());
             return false;
         }
     }
 
-    // =============================
     // LISTAR COLABORADORES
-    // =============================
-
     public List<Colaborador> obtenerColaboradores() {
+
+        if (conexion == null) {
+            throw new IllegalStateException("No hay conexión con MySQL");
+        }
 
         List<Colaborador> lista = new ArrayList<>();
 
-        try {
+        String sql = "SELECT * FROM colaboradores";
 
-            String sql = "SELECT * FROM colaboradores";
-
-            PreparedStatement ps = conexion.prepareStatement(sql);
-
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = conexion.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
 
@@ -101,110 +91,80 @@ public class ColaboradorDAO {
                 lista.add(c);
             }
 
-            rs.close();
-            ps.close();
+            return lista;
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
+            throw new IllegalStateException(
+                "Error al consultar colaboradores", e
+            );
         }
-
-        return lista;
     }
 
-    // =============================
-    // BUSCAR POR ID
-    // =============================
-
+    // BUSCAR COLABORADOR POR ID
     public Colaborador buscarPorId(int id) {
 
-        Colaborador c = null;
+        if (conexion == null) return null;
 
-        try {
+        String sql = "SELECT * FROM colaboradores WHERE id_colaborador = ?";
 
-            String sql =
-                    "SELECT * FROM colaboradores WHERE id_colaborador = ?";
-
-            PreparedStatement ps =
-                    conexion.prepareStatement(sql);
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setInt(1, id);
 
-            ResultSet rs = ps.executeQuery();
+            try (ResultSet rs = ps.executeQuery()) {
 
-            if (rs.next()) {
+                if (rs.next()) {
 
-                c = new Colaborador();
+                    Colaborador c = new Colaborador();
 
-                c.setId(rs.getInt("id_colaborador"));
-                c.setNombre(rs.getString("nombre"));
-                c.setApellido(rs.getString("apellido"));
-                c.setTelefono(rs.getString("telefono"));
-                c.setCorreo(rs.getString("correo_electronico"));
-                c.setRol(rs.getString("rol"));
-                c.setEstado(rs.getInt("estado"));
-                c.setHorario(rs.getString("horario"));
+                    c.setId(rs.getInt("id_colaborador"));
+                    c.setNombre(rs.getString("nombre"));
+                    c.setApellido(rs.getString("apellido"));
+                    c.setTelefono(rs.getString("telefono"));
+                    c.setCorreo(rs.getString("correo_electronico"));
+                    c.setRol(rs.getString("rol"));
+                    c.setEstado(rs.getInt("estado"));
+                    c.setHorario(rs.getString("horario"));
+
+                    return c;
+                }
             }
 
-            rs.close();
-            ps.close();
-
         } catch (SQLException e) {
-
-            e.printStackTrace();
+            System.out.println("Error al buscar: " + e.getMessage());
         }
 
-        return c;
+        return null;
     }
 
-    // =============================
     // ELIMINAR COLABORADOR
-    // =============================
-
     public boolean eliminarColaborador(int id) {
 
-        try {
+        if (conexion == null) return false;
 
-            String sql =
-                    "DELETE FROM colaboradores WHERE id_colaborador = ?";
+        String sql = "DELETE FROM colaboradores WHERE id_colaborador = ?";
 
-            PreparedStatement ps =
-                    conexion.prepareStatement(sql);
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-
-            ps.executeUpdate();
-
-            ps.close();
-
-            return true;
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
-
+            System.out.println("Error al eliminar: " + e.getMessage());
             return false;
         }
     }
 
-    // =============================
     // CERRAR CONEXIÓN
-    // =============================
-
     public void cerrarConexion() {
 
         try {
-
             if (conexion != null && !conexion.isClosed()) {
-
                 conexion.close();
-
-                System.out.println("✅ Conexión cerrada");
             }
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
+            System.out.println("Error al cerrar conexión: " + e.getMessage());
         }
     }
 }

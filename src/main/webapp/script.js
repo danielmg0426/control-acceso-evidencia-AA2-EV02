@@ -1,75 +1,60 @@
-// ==============================
-// PANEL ADMINISTRADOR
-// ==============================
 
-const adminForm = document.getElementById("adminForm");
-const resultadoAdmin = document.getElementById("resultadoAdmin");
-
-if (adminForm) {
-  adminForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    const usuario = document.getElementById("usuario").value.trim();
-    const clave = document.getElementById("clave").value.trim();
-
-    if (usuario === "" || clave === "") {
-      resultadoAdmin.textContent = "Por favor complete todos los campos.";
-      resultadoAdmin.style.color = "red";
-      return;
-    }
-
-    if (usuario === "admin" && clave === "1234") {
-      window.location.href = "admin.html";
-    } else {
-      mostrarModal(
-        "Acceso denegado",
-        "Credenciales incorrectas"
-      );
-    }
-  });
-}
-
-// ==============================
+// ======================================
 // PANEL USUARIO BIOMÉTRICO
-// ==============================
+// ======================================
 
 const lector = document.getElementById("lector");
 
 if (lector) {
-  lector.addEventListener("click", () => {
-    mostrarModal(
-      "Acceso permitido",
-      "Huella digital detectada. Bienvenido Usuario."
-    );
-  });
+
+    lector.addEventListener("click", function() {
+
+        mostrarModal(
+            "Lector biométrico",
+            "La función de lectura de huella está pendiente de integración con el dispositivo biométrico."
+        );
+
+    });
+
 }
 
-// ==============================
-// FUNCIÓN MODAL
-// ==============================
+
+// ======================================
+// FUNCIÓN PARA MOSTRAR EL MODAL
+// ======================================
 
 function mostrarModal(titulo, mensaje) {
-  const modal = document.getElementById("modal");
-  const tituloModal = document.getElementById("tituloModal");
-  const mensajeModal = document.getElementById("mensajeModal");
-  const fechaHora = document.getElementById("fechaHora");
-  const cerrar = document.getElementById("cerrar");
 
-  if (!modal) return;
+    const modal = document.getElementById("modal");
+    const tituloModal = document.getElementById("tituloModal");
+    const mensajeModal = document.getElementById("mensajeModal");
+    const fechaHora = document.getElementById("fechaHora");
+    const cerrar = document.getElementById("cerrar");
 
-  tituloModal.textContent = titulo;
-  mensajeModal.textContent = mensaje;
-  fechaHora.textContent = new Date().toLocaleString();
-
-  modal.style.display = "block";
-
-  cerrar.onclick = () => {
-    modal.style.display = "none";
-  };
-
-  window.onclick = (event) => {
-    if (event.target === modal) {
-      modal.style.display = "none";
+    if (!modal) {
+        return;
     }
-  };
+
+    tituloModal.textContent = titulo;
+    mensajeModal.textContent = mensaje;
+    fechaHora.textContent = new Date().toLocaleString();
+
+    modal.style.display = "block";
+
+    if (cerrar) {
+
+        cerrar.onclick = function() {
+            modal.style.display = "none";
+        };
+
+    }
+
+    window.onclick = function(event) {
+
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+
+    };
+
 }

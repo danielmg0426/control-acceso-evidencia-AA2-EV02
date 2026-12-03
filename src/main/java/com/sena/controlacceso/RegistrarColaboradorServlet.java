@@ -1,3 +1,4 @@
+
 package com.sena.controlacceso;
 
 import com.sena.controlacceso.dao.ColaboradorDAO;
@@ -17,115 +18,87 @@ public class RegistrarColaboradorServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
-    public RegistrarColaboradorServlet() {
-        super();
-    }
-
-    @Override
-    protected void doGet(HttpServletRequest request,
-                         HttpServletResponse response)
-            throws ServletException, IOException {
-
-        response.setContentType("text/html;charset=UTF-8");
-
-        PrintWriter out = response.getWriter();
-
-        out.println("<h2>Servlet activo con GET</h2>");
-    }
-
     @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
             throws ServletException, IOException {
 
-        response.setContentType("text/html;charset=UTF-8");
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
 
         PrintWriter out = response.getWriter();
 
-        // Capturar datos enviados desde el formulario
+        // Recibir los datos del formulario
         String nombre = request.getParameter("nombre");
         String apellido = request.getParameter("apellido");
         String cargo = request.getParameter("cargo");
+        String horarioInicio = request.getParameter("horario_inicio");
+        String horarioFin = request.getParameter("horario_fin");
+        String telefono = request.getParameter("telefono");
+        String correo = request.getParameter("correo_electronico");
 
-        String horarioInicio =
-                request.getParameter("horario_inicio");
+        // Validar campos obligatorios
+        if (vacio(nombre) || vacio(apellido) ||
+            vacio(cargo) || vacio(horarioInicio) ||
+            vacio(horarioFin) || vacio(telefono) ||
+            vacio(correo)) {
 
-        String horarioFin =
-                request.getParameter("horario_fin");
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 
-        String horario =
-                horarioInicio + " - " + horarioFin;
+            out.print("{\"mensaje\":\"Todos los campos son obligatorios\"}");
+            return;
+        }
 
-        String telefono =
-                request.getParameter("telefono");
+        // Validar formato básico del correo
+        if (!correo.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
 
-        String correo =
-                request.getParameter("correo_electronico");
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+
+            out.print("{\"mensaje\":\"El correo electrónico no es válido\"}");
+            return;
+        }
 
         // Crear objeto colaborador
         Colaborador colaborador = new Colaborador();
 
-        colaborador.setNombre(nombre);
-        colaborador.setApellido(apellido);
-        colaborador.setTelefono(telefono);
-        colaborador.setCorreo(correo);
-
-        // En tu BD la columna se llama rol
-        colaborador.setRol(cargo);
-
-        colaborador.setHorario(horario);
-
-        // Activo por defecto
+        colaborador.setNombre(nombre.trim());
+        colaborador.setApellido(apellido.trim());
+        colaborador.setTelefono(telefono.trim());
+        colaborador.setCorreo(correo.trim());
+        colaborador.setRol(cargo.trim());
+        colaborador.setHorario(
+            horarioInicio.trim() + " - " + horarioFin.trim()
+        );
         colaborador.setEstado(1);
 
         // Guardar en MySQL
         ColaboradorDAO dao = new ColaboradorDAO();
 
-        boolean guardado =
-                dao.guardarColaborador(colaborador);
+        boolean guardado = false;
 
-        out.println("<!DOCTYPE html>");
-        out.println("<html lang='es'>");
-        out.println("<head>");
-        out.println("<meta charset='UTF-8'>");
-        out.println("<title>Registro de Colaborador</title>");
-
-        out.println("<style>");
-        out.println("body{font-family:Arial;background:#f4f4f4;padding:40px;}");
-        out.println(".contenedor{background:white;padding:25px;border-radius:10px;max-width:600px;margin:auto;box-shadow:0 0 15px #ccc;}");
-        out.println("h2{text-align:center;}");
-        out.println("a{text-decoration:none;color:#0d6efd;font-weight:bold;}");
-        out.println("</style>");
-
-        out.println("</head>");
-        out.println("<body>");
-
-        out.println("<div class='contenedor'>");
+        try {
+            guardado = dao.guardarColaborador(colaborador);
+        } finally {
+            dao.cerrarConexion();
+        }
 
         if (guardado) {
 
-            out.println("<h2 style='color:green;'>✅ Colaborador registrado correctamente</h2>");
+            response.setStatus(HttpServletResponse.SC_CREATED);
 
-            out.println("<p><strong>Nombre:</strong> " + nombre + "</p>");
-            out.println("<p><strong>Apellido:</strong> " + apellido + "</p>");
-            out.println("<p><strong>Cargo:</strong> " + cargo + "</p>");
-            out.println("<p><strong>Horario:</strong> " + horario + "</p>");
-            out.println("<p><strong>Teléfono:</strong> " + telefono + "</p>");
-            out.println("<p><strong>Correo:</strong> " + correo + "</p>");
+            out.print("{\"mensaje\":\"Colaborador registrado correctamente\"}");
 
         } else {
 
-            out.println("<h2 style='color:red;'>❌ Error al guardar colaborador en la base de datos</h2>");
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+
+            out.print("{\"mensaje\":\"No fue posible registrar el colaborador\"}");
         }
+    }
 
-        out.println("<br>");
-        out.println("<a href='registro.jsp'>Registrar otro colaborador</a>");
-        out.println("<br><br>");
-        out.println("<a href='listarColaboradores'>Ver colaboradores registrados</a>");
-
-        out.println("</div>");
-
-        out.println("</body>");
-        out.println("</html>");
+    // Método para validar campos vacíos
+    private boolean vacio(String valor) {
+        return valor == null || valor.trim().isEmpty();
     }
 }

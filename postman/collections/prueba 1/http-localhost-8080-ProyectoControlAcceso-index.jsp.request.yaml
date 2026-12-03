@@ -1,0 +1,15 @@
+$kind: http-request
+name: http://localhost:8080/ProyectoControlAcceso/index.jsp
+description: ""
+url: http://localhost:8080/ProyectoControlAcceso/index.jsp?usuario=admin&clave=1234
+method: GET
+queryParams:
+  - key: usuario
+    value: admin
+    disabled: false
+    description: ""
+  - key: clave
+    value: "1234"
+    disabled: false
+    description: ""
+order: 2000
